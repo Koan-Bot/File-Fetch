@@ -9,6 +9,14 @@
   that could and it will keep trying and trying. Added
   restrictions to how many times it will retry.
 
+* Support https: scheme with HTTP::Tiny
+
+* Fix LWP corruption when fetching https URLs
+
+* Support non-canonical URI for HTTP(S)
+
+* MidnightBSD also has the fetch command
+
 1.04        Tue Jan 18 20:46:04 2022
 
 * Resolve test warnings reported in GitHub issue #22
