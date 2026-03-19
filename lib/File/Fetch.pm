@@ -170,7 +170,7 @@ http://www.abc.net.au/ the contents retrieved may be from a remote file called
         vol             => { default => '' }, # windows for file:// uris
         share           => { default => '' }, # windows for file:// uris
         file_default    => { default => 'file_default' },
-        tempdir_root    => { required => 1 }, # Should be lazy-set at ->new()
+        tempdir_root    => { required => 0 }, # Optional; set at ->new() if provided
         _error_msg      => { no_override => 1 },
         _error_msg_long => { no_override => 1 },
     };
@@ -298,7 +298,6 @@ sub new {
 
     $href->{file_default} = $file_default if $file_default;
     $href->{tempdir_root} = File::Spec->rel2abs( $tempdir_root ) if $tempdir_root;
-    $href->{tempdir_root} = File::Spec->rel2abs( Cwd::cwd      ) if not $href->{tempdir_root};
 
     ### make it into a FFI object ###
     my $ff      = $class->_create( %$href ) or return;
@@ -457,7 +456,9 @@ sub fetch {
     my ($to, $fh);
     ### you want us to slurp the contents
     if( ref $target and UNIVERSAL::isa( $target, 'SCALAR' ) ) {
-        $to = tempdir( 'FileFetch.XXXXXX', DIR => $self->tempdir_root, CLEANUP => 1 );
+        $to = $self->tempdir_root
+            ? tempdir( 'FileFetch.XXXXXX', DIR    => $self->tempdir_root, CLEANUP => 1 )
+            : tempdir( 'FileFetch.XXXXXX', TMPDIR => 1,                   CLEANUP => 1 );
 
     ### plain old fetch
     } else {
